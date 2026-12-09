@@ -1,0 +1,4 @@
+{% if key in ['dq_score','value'] %}<span class="score-text {{ 'danger-text' if row.get(key) is not none and row.get(key)|float<95 else '' }}">{{ '%.2f'|format(row[key]|float) ~ '%' if row.get(key) is not none else '–' }}</span>
+{% elif key in ['active','monitored','required'] %}<span class="badge {{ 'PASS' if row[key] else 'neutral' }}">{{ 'Да' if row[key] else 'Нет' }}</span>
+{% elif key in ['status','severity','latest_status','connection_status','level'] %}<span class="badge {{ row.get(key,'')|replace(' ','-') }}">{{ row.get(key)|label }}</span>
+{% else %}{{ row.get(key)|display|label }}{% endif %}

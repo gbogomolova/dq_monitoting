@@ -1,0 +1,16 @@
+[web]
+host = "127.0.0.1"
+port = 8000
+# setup.py creates a random session signing key in config.toml.
+secret_key = ""
+
+[database]
+host = "127.0.0.1"
+port = 3306
+name = "vtbdq"
+user = "vtbdq_app"
+password = "VtbDq_App_2026!"
+
+[warehouse]
+user = "vtbdq_reader"
+password = "VtbDq_Read_2026!"

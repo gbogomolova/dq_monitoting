@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title|default('Вход') }} · VTB DQ Monitor</title><link rel="icon" href="{{ url_for('static',filename='favicon.svg') }}" type="image/svg+xml"><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><script src="{{ url_for('static',filename='app.js') }}" defer></script></head>
+<body>
+{% if g.user %}
+<a class="skip" href="#main">К содержимому</a>
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="{{ url_for('web.dashboard') }}"><span class="brand-mark" aria-hidden="true">▰<br>▰<br>▰</span><span>ВТБ <span class="brand-product">DQ Monitor</span></span></a>
+<div class="nav-caption">КОНТРОЛЬ КАЧЕСТВА</div>
+<nav aria-label="Основная навигация">{% for key,label,icon in nav %}<a class="nav-link {{ 'selected' if section==key else '' }}" href="{{ url_for('web.dashboard') if key=='dashboard' else url_for('web.reports') if key=='reports' else url_for('web.listing',section=key) }}" {% if section==key %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">{{ icon }}</span>{{ label }}</a>{% endfor %}</nav>
+<div class="sidebar-foot"><span class="env-indicator"></span> Модельное хранилище<div>Все данные синтетические</div></div>
+</aside>
+<div class="workspace"><header class="topbar"><button class="icon-button mobile-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar" id="menu-toggle">☰</button><div class="breadcrumb">Корпоративное хранилище <span>/</span> Мониторинг</div><div class="user-chip"><span class="avatar">{{ g.user.full_name[0] }}</span><span>{{ g.user.full_name }}<small>{{ g.user.role|label }}</small></span></div><form action="{{ url_for('web.logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit">Выйти</button></form></header>
+<main id="main"><div class="page-heading"><div><div class="eyebrow">VTB DQ MONITOR</div><h1>{{ title }}</h1></div>{% block actions %}{% endblock %}</div>
+{% if g.user.role=='guest' %}<div class="readonly-note">Режим просмотра <span>Изменение данных недоступно</span></div>{% endif %}
+{% for category,message in get_flashed_messages(with_categories=true) %}<div class="notice {{ category }}" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}</main><footer class="footer">VTB DQ Monitor <span>Время событий указано в UTC</span></footer></div>
+{% else %}{% block public %}{% endblock %}{% endif %}
+</body></html>
