@@ -1,5 +1,5 @@
 """Opt-in integration tests on the installed synthetic databases.
-Run: $env:VTBDQ_TEST_MYSQL='1'; PY -m unittest discover -s tests -v
+Run: $env:DQ_TEST_MYSQL='1'; PY -m unittest discover -s tests -v
 Tests leave execution history and audit events, but clean up temporary metadata.
 """
 import json
@@ -10,7 +10,7 @@ from app.catalog import CATALOG
 from app.checks import compile_check
 from app.engine import RULE_JOIN, run_batch
 
-@unittest.skipUnless(os.environ.get('VTBDQ_TEST_MYSQL')=='1','MySQL integration is opt-in')
+@unittest.skipUnless(os.environ.get('DQ_TEST_MYSQL')=='1','MySQL integration is opt-in')
 class MySQLIntegration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -89,9 +89,9 @@ class MySQLIntegration(unittest.TestCase):
             with db.source_connection(source) as conn:
                 with conn.cursor() as cur:
                     with self.assertRaises(Exception):
-                        cur.execute('UPDATE vtbdq_warehouse.retail_loans SET amount=amount WHERE id=-1')
+                        cur.execute('UPDATE dq_warehouse.retail_loans SET amount=amount WHERE id=-1')
             with db.get_db().cursor() as cur:
-                with self.assertRaises(Exception): cur.execute('SELECT * FROM vtbdq_warehouse.retail_loans LIMIT 1')
+                with self.assertRaises(Exception): cur.execute('SELECT * FROM dq_warehouse.retail_loans LIMIT 1')
 
     def test_07_real_batch_all_templates(self):
         with self.app.app_context():
@@ -153,7 +153,7 @@ class MySQLIntegration(unittest.TestCase):
     def test_11_modulo_and_literal_percent(self):
         with self.app.app_context():
             source=db.query('SELECT * FROM sources LIMIT 1',one=True)
-            rule=dict(schema_name='vtbdq_warehouse',table_name='branches',attribute_name=None,check_type='SQL',parameters={'condition':"id % 2 = 0 AND code LIKE 'VTB%'"})
+            rule=dict(schema_name='dq_warehouse',table_name='branches',attribute_name=None,check_type='SQL',parameters={'condition':"id % 2 = 0 AND code LIKE '%'"})
             sql,params=compile_check(rule,['id','code'])
             with db.source_connection(source) as conn:
                 with conn.cursor() as cur:

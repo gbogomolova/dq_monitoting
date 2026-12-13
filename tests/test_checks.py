@@ -31,7 +31,7 @@ class CheckSemantics(unittest.TestCase):
                 with self.assertRaises(ValueError): custom_condition(condition,['amount'])
 
     def test_templates_keep_values_bound(self):
-        rule=dict(check_type='RANGE',schema_name='vtbdq_warehouse',table_name='retail_loans',attribute_name='amount',parameters={'min':0,'max':100})
+        rule=dict(check_type='RANGE',schema_name='dq_warehouse',table_name='retail_loans',attribute_name='amount',parameters={'min':0,'max':100})
         sql,params=compile_check(rule,['amount'])
         self.assertIn('BETWEEN %s AND %s',sql)
         self.assertEqual(params,(Decimal(0),Decimal(100)))

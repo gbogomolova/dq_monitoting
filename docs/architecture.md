@@ -10,8 +10,8 @@ flowchart TD
   Auth --> Engine["Механизм проверок"]
   Scheduler["Отдельный планировщик"] --> Engine
   Engine --> Compiler["Шаблоны SQL"]
-  Compiler --> Warehouse["vtbdq_warehouse: SELECT"]
-  Engine --> Monitor["vtbdq: история и метрики"]
+  Compiler --> Warehouse["dq_warehouse: SELECT"]
+  Engine --> Monitor["dq: история и метрики"]
   Catalog --> Monitor
 ```
 

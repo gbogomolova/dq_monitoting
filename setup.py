@@ -15,7 +15,7 @@ ROOT=Path(__file__).resolve().parent
 
 
 def main():
-    parser=argparse.ArgumentParser(description='Настройка VTB DQ Monitor')
+    parser=argparse.ArgumentParser(description='Настройка DQ Monitor')
     parser.add_argument('--mysql',default=r'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe')
     parser.add_argument('--root-password',default=None)
     parser.add_argument('--host',default='127.0.0.1')
@@ -33,7 +33,7 @@ def main():
             version=cur.fetchone()[0]
             if not version.startswith('8.0.'):
                 raise RuntimeError('Требуется MySQL Server 8.0. Обнаружен '+version)
-            cur.execute("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema IN ('vtbdq','vtbdq_warehouse')")
+            cur.execute("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema IN ('dq','dq_warehouse')")
             exists=cur.fetchone()[0]>0
         if not args.configure_only:
             if exists:
@@ -48,7 +48,7 @@ def main():
                 with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',suffix='.cnf',delete=False,dir=ROOT) as options:
                     temp_name=options.name
                     options.write('[client]\nuser=root\npassword="'+option_escape(password)+'"\nhost="'+option_escape(args.host)+'"\nport='+str(args.port)+'\ndefault-character-set=utf8mb4\n')
-                with (ROOT/'sql/vtbdq_dump.sql').open('rb') as dump:
+                with (ROOT/'sql/dq_dump.sql').open('rb') as dump:
                     result=subprocess.run([str(mysql),'--defaults-extra-file='+temp_name,'--binary-mode'],stdin=dump,capture_output=True)
                 if result.returncode:
                     print(result.stderr.decode('utf-8',errors='replace'),file=sys.stderr)
@@ -61,19 +61,19 @@ def main():
             offset=int((datetime.now(UTC).replace(tzinfo=None)-anchor).total_seconds())
             with conn.cursor() as cur:
                 for table,cols in {'sources':['created_at','checked_at'],'datasets':['created_at'],'attributes':['created_at'],'rules':['created_at','updated_at','last_checked_at'],'runs':['started_at','finished_at'],'metrics':['measured_at'],'violations':['detected_at','updated_at'],'incidents':['created_at','updated_at'],'logs':['created_at'],'users':['created_at']}.items():
-                    cur.execute('UPDATE vtbdq.`'+table+'` SET '+','.join('`'+col+'`=TIMESTAMPADD(SECOND,%s,`'+col+'`)' for col in cols),[offset]*len(cols))
-                cur.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='vtbdq_warehouse'")
+                    cur.execute('UPDATE dq.`'+table+'` SET '+','.join('`'+col+'`=TIMESTAMPADD(SECOND,%s,`'+col+'`)' for col in cols),[offset]*len(cols))
+                cur.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='dq_warehouse'")
                 for (table,) in cur.fetchall():
                     if not __import__('re').fullmatch('[a-z_]+',table):
                         raise RuntimeError('Неожиданное имя таблицы хранилища')
-                    cur.execute('UPDATE vtbdq_warehouse.`'+table+'` SET loaded_at=TIMESTAMPADD(SECOND,%s,loaded_at)',(offset,))
-                cur.execute('UPDATE vtbdq.sources SET host=%s,port=%s',(args.host,args.port))
+                    cur.execute('UPDATE dq_warehouse.`'+table+'` SET loaded_at=TIMESTAMPADD(SECOND,%s,loaded_at)',(offset,))
+                cur.execute('UPDATE dq.sources SET host=%s,port=%s',(args.host,args.port))
         elif not exists:
-            raise RuntimeError('Сначала импортируйте sql/vtbdq_dump.sql или запустите setup.py без --configure-only.')
+            raise RuntimeError('Сначала импортируйте sql/dq_dump.sql или запустите setup.py без --configure-only.')
         with conn.cursor() as cur:
             for user,pw,grants,database in [
-                (cfg['database']['user'],cfg['database']['password'],'SELECT, INSERT, UPDATE, DELETE','vtbdq'),
-                (cfg['warehouse']['user'],cfg['warehouse']['password'],'SELECT','vtbdq_warehouse')]:
+                (cfg['database']['user'],cfg['database']['password'],'SELECT, INSERT, UPDATE, DELETE','dq'),
+                (cfg['warehouse']['user'],cfg['warehouse']['password'],'SELECT','dq_warehouse')]:
                 if not __import__('re').fullmatch('[A-Za-z0-9_]+',user):
                     raise RuntimeError('Недопустимое имя пользователя MySQL')
                 cur.execute('CREATE USER IF NOT EXISTS %s@\'localhost\' IDENTIFIED BY %s',(user,pw))

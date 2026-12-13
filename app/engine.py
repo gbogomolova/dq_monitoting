@@ -68,7 +68,7 @@ def run_one(rule, user_id=None, trigger="MANUAL"):
 
 def run_batch(rule_ids=None, user_id=None, trigger="MANUAL", due_only=False):
     # MySQL advisory lock covers web workers and the optional scheduler process.
-    locked = db.query("SELECT GET_LOCK('vtbdq_checks',0) AS acquired", one=True)["acquired"]
+    locked = db.query("SELECT GET_LOCK('dq_checks',0) AS acquired", one=True)["acquired"]
     if not locked:
         raise ValueError("Проверки уже выполняются. Повторите действие после завершения запуска.")
     try:
@@ -87,4 +87,4 @@ def run_batch(rule_ids=None, user_id=None, trigger="MANUAL", due_only=False):
             results.append(run_one(rule, user_id, trigger))
         return results
     finally:
-        db.query("SELECT RELEASE_LOCK('vtbdq_checks') AS released", one=True)
+        db.query("SELECT RELEASE_LOCK('dq_checks') AS released", one=True)

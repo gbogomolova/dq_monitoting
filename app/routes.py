@@ -130,7 +130,7 @@ def reports():
 def report_export():
     data = dashboard_data(request.args)
     columns = [('rule_name','Правило'),('dataset_name','Набор данных'),('dimension','Измерение'),('severity','Критичность'),('started_at','Время UTC'),('total_count','Проверено'),('failed_count','Нарушений'),('dq_score','DQ Score'),('status','Результат')]
-    return csv_response(data['current'], columns, 'vtbdq_report.csv')
+    return csv_response(data['current'], columns, 'dq_report.csv')
 
 
 def csv_response(rows, columns, filename):
@@ -173,7 +173,7 @@ def listing(section):
 def export(section):
     check_section(section)
     rows,_,_ = get_rows(section,request.args,False)
-    return csv_response(rows,CATALOG[section]['columns'],f'vtbdq_{section}.csv')
+    return csv_response(rows,CATALOG[section]['columns'],f'dq_{section}.csv')
 
 
 @web.get('/<section>/<int:record_id>')
@@ -297,7 +297,7 @@ def edit(section,record_id=None):
     old = db.query('SELECT * FROM '+section+' WHERE id=%s',(record_id,),one=True) if record_id else None
     if record_id and not old:
         abort(404)
-    row = dict(old) if old else {'active':1,'monitored':1,'port':3306,'host':'127.0.0.1','database_name':'vtbdq_warehouse','schema_name':'vtbdq_warehouse','credential_key':'warehouse','threshold':0,'schedule_minutes':0,'parameters':'{}'}
+    row = dict(old) if old else {'active':1,'monitored':1,'port':3306,'host':'127.0.0.1','database_name':'dq_warehouse','schema_name':'dq_warehouse','credential_key':'warehouse','threshold':0,'schedule_minutes':0,'parameters':'{}'}
     error = None
     if request.method=='POST':
         try:

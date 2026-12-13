@@ -53,7 +53,7 @@ PY -m unittest discover -s tests -v
 Для интеграционной проверки:
 
 ```powershell
-$env:VTBDQ_TEST_MYSQL="1"; PY -m unittest discover -s tests -v; Remove-Item Env:VTBDQ_TEST_MYSQL
+$env:DQ_TEST_MYSQL="1"; PY -m unittest discover -s tests -v; Remove-Item Env:DQ_TEST_MYSQL
 ```
 
 Интеграционные сценарии рассчитаны на исходный синтетический набор. Они добавляют результаты запусков и события журнала. Если вы изменили исходные правила или пароли, соответствующие проверки могут завершиться неуспешно.

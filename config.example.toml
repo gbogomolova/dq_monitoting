@@ -7,10 +7,10 @@ secret_key = ""
 [database]
 host = "127.0.0.1"
 port = 3306
-name = "vtbdq"
-user = "vtbdq_app"
-password = "VtbDq_App_2026!"
+name = "dq"
+user = "dq_app"
+password = "Dq_App_2026!"
 
 [warehouse]
-user = "vtbdq_reader"
-password = "VtbDq_Read_2026!"
+user = "dq_reader"
+password = "Dq_Read_2026!"
